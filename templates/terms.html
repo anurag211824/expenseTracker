@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}Terms and Conditions — Spendly{% endblock %}
+
+{% block content %}
+
+<section class="auth-section">
+    <div class="terms-container">
+        <div class="auth-header">
+            <h1 class="auth-title">Terms and Conditions</h1>
+            <p class="auth-subtitle">Last updated: <span id="terms-updated"></span></p>
+        </div>
+
+        <div class="terms-grid">
+            <div class="auth-card terms-card">
+                <h2 class="feature-title">1. Acceptance of Terms</h2>
+                <p class="feature-body">By creating an account or using Spendly, you agree to these terms. If you do not agree with them, please do not use the app.</p>
+            </div>
+
+            <div class="auth-card terms-card">
+                <h2 class="feature-title">2. Use of Service</h2>
+                <p class="feature-body">Spendly is a tool for recording and reviewing your personal expenses. Use it only for lawful purposes, keep your login details private, and do not try to disrupt the service or access other people's accounts.</p>
+            </div>
+
+            <div class="auth-card terms-card">
+                <h2 class="feature-title">3. User Data</h2>
+                <p class="feature-body">The expenses and account details you enter belong to you. We use them only to run and improve Spendly, and we do not sell them. You are responsible for making sure the information you enter is accurate.</p>
+            </div>
+
+            <div class="auth-card terms-card">
+                <h2 class="feature-title">4. Limitations of Liability</h2>
+                <p class="feature-body">Spendly is provided as is, without any guarantee that it will always be available or free of errors. It is not financial advice. To the extent the law allows, we are not liable for losses that result from using the app or relying on its figures.</p>
+            </div>
+
+            <div class="auth-card terms-card">
+                <h2 class="feature-title">5. Changes to Terms</h2>
+                <p class="feature-body">We may update these terms from time to time. When we do, we will change the date at the top of this page. If you keep using Spendly after a change, you accept the new terms.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

@@ -478,6 +478,48 @@ a { color: inherit; text-decoration: none; }
 .auth-switch a:hover { text-decoration: underline; }
 
 /* ------------------------------------------------------------------ */
+/* Terms page                                                          */
+/* ------------------------------------------------------------------ */
+
+.terms-container {
+    width: 100%;
+    max-width: var(--max-width);
+}
+
+.terms-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+}
+
+/* The grid gap handles spacing, so drop the card's own bottom margin */
+.terms-card {
+    margin-bottom: 0;
+    transition: transform 220ms ease-out, box-shadow 220ms ease-out, border-color 220ms ease-out;
+}
+
+@media (hover: hover) {
+    .terms-card:hover {
+        transform: translateY(-4px);
+        border-color: var(--accent);
+        box-shadow: 0 8px 40px rgba(0,0,0,0.08);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .terms-card { transition: none; }
+    .terms-card:hover { transform: none; }
+}
+
+@media (min-width: 640px) {
+    .terms-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (min-width: 1024px) {
+    .terms-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* ------------------------------------------------------------------ */
 /* Footer                                                              */
 /* ------------------------------------------------------------------ */
 
