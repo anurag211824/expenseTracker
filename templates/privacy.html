@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Privacy Policy — Spendly{% endblock %}
+
+{% block content %}
+
+<section class="auth-section">
+    <div class="terms-container">
+        <div class="auth-header">
+            <h1 class="auth-title">Privacy Policy</h1>
+            <p class="auth-subtitle">Last updated: <span id="terms-updated"></span></p>
+        </div>
+
+        <div class="terms-grid">
+            <div class="auth-card terms-card">
+                <h2 class="feature-title">1. Information We Collect</h2>
+                <p class="feature-body">We collect the account details you give us, such as your name and email address, and the expenses you record, including amounts, categories, dates and descriptions.</p>
+            </div>
+
+            <div class="auth-card terms-card">
+                <h2 class="feature-title">2. How We Use Your Data</h2>
+                <p class="feature-body">We use your information to run your account, show you your expenses and summaries, and improve Spendly. We do not sell it.</p>
+            </div>
+
+            <div class="auth-card terms-card">
+                <h2 class="feature-title">3. Data Storage and Security</h2>
+                <p class="feature-body">Your information is kept for as long as it is needed to provide the service. No app or website is completely secure, so use a strong password that you do not use anywhere else, and avoid putting sensitive details in expense descriptions.</p>
+            </div>
+
+            <div class="auth-card terms-card">
+                <h2 class="feature-title">4. Third-Party Services</h2>
+                <p class="feature-body">Spendly loads its fonts from Google Fonts. When a page loads, your browser connects to Google, which receives technical details such as your IP address and handles them under its own privacy policy.</p>
+            </div>
+
+            <div class="auth-card terms-card">
+                <h2 class="feature-title">5. Your Rights</h2>
+                <p class="feature-body">You can ask for a copy of your data, ask to export your expenses, or ask us to delete your account and its data. Send your request to the email address under Contact Us.</p>
+            </div>
+
+            <div class="auth-card terms-card">
+                <h2 class="feature-title">6. Contact Us</h2>
+                <p class="feature-body">If you have questions about this policy or your data, email us at support@spendly.example.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
