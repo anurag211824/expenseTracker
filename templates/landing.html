@@ -25,7 +25,8 @@
 
     <div class="hero-buttons">
         <a href="{{ url_for('register') }}" class="btn-primary hero-btn">Create free account</a>
-        <a href="{{ url_for('login') }}" class="btn-primary hero-btn">See how it works</a>
+        <button type="button" class="btn-primary hero-btn" id="video-modal-trigger"
+                data-video-url="https://www.youtube-nocookie.com/embed/gRRMSF0nB0c">See how it works</button>
     </div>
 
     <div class="hero-preview">
@@ -98,4 +99,19 @@
     </div>
 </section>
 
+<div class="video-modal-overlay" id="video-modal" role="dialog" aria-modal="true" aria-label="How Spendly works">
+    <div class="video-modal-content">
+        <button type="button" class="video-modal-close" aria-label="Close video">×</button>
+        <div class="video-modal-box">
+            <iframe class="video-modal-frame" title="How Spendly works"
+                    allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen
+                    referrerpolicy="strict-origin-when-cross-origin"></iframe>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/landing.js') }}" defer></script>
 {% endblock %}

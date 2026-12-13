@@ -236,3 +236,77 @@
 @media (max-width: 900px) {
     .features-inner { grid-template-columns: 1fr; }
 }
+
+/* ------------------------------------------------------------------ */
+/* "How it works" video modal                                          */
+/* ------------------------------------------------------------------ */
+
+/* Keep the trigger <button> the same height as the link next to it */
+button.hero-btn { line-height: inherit; }
+
+.video-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 200; /* above the sticky navbar */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    background: rgba(15, 15, 15, 0.85); /* --ink */
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 200ms ease-out, visibility 0s linear 200ms;
+}
+
+.video-modal-overlay.video-modal-is-open {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 200ms ease-out;
+}
+
+.video-modal-content {
+    position: relative;
+    /* the second limit keeps the video on screen on short, wide displays */
+    width: min(900px, 100%, (100vh - 8rem) * 16 / 9);
+}
+
+.video-modal-box {
+    aspect-ratio: 16 / 9;
+    background: var(--ink);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+}
+
+.video-modal-frame {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
+
+.video-modal-close {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 0.75rem);
+    width: 2.5rem;
+    height: 2.5rem;
+    border: none;
+    border-radius: 50%;
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 1.5rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.video-modal-close:focus-visible {
+    outline: 2px solid var(--accent-2);
+    outline-offset: 3px;
+}
+
+body.video-modal-open { overflow: hidden; }
+
+@media (prefers-reduced-motion: reduce) {
+    .video-modal-overlay,
+    .video-modal-overlay.video-modal-is-open { transition: none; }
+}
