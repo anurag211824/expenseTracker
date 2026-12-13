@@ -2,6 +2,10 @@
 
 {% block title %}Sign in — Spendly{% endblock %}
 
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+{% endblock %}
+
 {% block content %}
 
 <section class="auth-section">
