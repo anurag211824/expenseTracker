@@ -115,12 +115,12 @@ def test_success_message_shown_once(flask_app, client):
     response = post(client, follow_redirects=True, **VALID)
     body = text(response)
     assert response.status_code == 200
-    assert flask_app.REGISTER_SUCCESS_MESSAGE in body
-    assert "auth-success" in body
+    assert body.count(flask_app.REGISTER_SUCCESS_MESSAGE) == 1
+    assert "flash-success" in body
 
     second = text(client.get("/login"))
     assert flask_app.REGISTER_SUCCESS_MESSAGE not in second
-    assert "auth-success" not in second
+    assert "flash-success" not in second
 
 
 # ------------------------------------------------------------------ #

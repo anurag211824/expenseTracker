@@ -113,11 +113,40 @@ a { color: inherit; text-decoration: none; }
 
 .nav-cta:hover { background: var(--accent) !important; }
 
+.nav-user { color: var(--ink); font-weight: 500; }
+
 /* ------------------------------------------------------------------ */
 /* Main                                                                */
 /* ------------------------------------------------------------------ */
 
 .main-content { min-height: calc(100vh - 60px - 100px); }
+
+/* Flash messages (rendered once in base.html) */
+.flash-messages {
+    max-width: var(--max-width);
+    margin: 1.25rem auto 0;
+    padding: 0 2rem;
+}
+
+.flash {
+    border: 1px solid;
+    border-radius: var(--radius-sm);
+    padding: 0.75rem 1rem;
+    font-size: 0.875rem;
+    margin-bottom: 0.75rem;
+}
+
+.flash-success {
+    background: var(--accent-light);
+    color: var(--accent);
+    border-color: #c5dccd;
+}
+
+.flash-info {
+    background: var(--accent-2-light);
+    color: var(--accent-2);
+    border-color: #f0d9b5;
+}
 
 /* ------------------------------------------------------------------ */
 /* Buttons                                                             */
