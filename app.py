@@ -1,7 +1,8 @@
 import os
 import sqlite3
 
-from flask import Flask, flash, redirect, render_template, request, url_for
+from flask import Flask, flash, redirect, render_template, request, session, url_for
+from werkzeug.security import check_password_hash
 
 from database.db import create_user, get_db, get_user_by_email, init_db, seed_db
 
@@ -22,6 +23,16 @@ EMAIL_TAKEN_ERROR = "That email is already registered."
 REGISTER_SUCCESS_MESSAGE = "Account created — please sign in."
 
 MIN_PASSWORD_LENGTH = 8
+
+
+# ------------------------------------------------------------------ #
+# Login messages                                                      #
+# ------------------------------------------------------------------ #
+
+LOGIN_REQUIRED_ERROR = "Please enter your email and password."
+LOGIN_INVALID_ERROR = "Invalid email or password."
+LOGIN_WELCOME_MESSAGE = "Welcome back, {name}!"
+LOGOUT_MESSAGE = "You have been signed out."
 
 
 # ------------------------------------------------------------------ #
@@ -60,7 +71,25 @@ def _validate_registration(name, email, password):
 
 
 # ------------------------------------------------------------------ #
-# Routes                                                              #
+# Session helpers                                                     #
+# ------------------------------------------------------------------ #
+
+def _is_logged_in():
+    return "user_id" in session
+
+
+def _authenticate(email, password):
+    """Return (user, None) if the credentials match, otherwise (None, error message)."""
+    if not email or not password:
+        return None, LOGIN_REQUIRED_ERROR
+    user = get_user_by_email(email)
+    if user is None or not check_password_hash(user["password_hash"], password):
+        return None, LOGIN_INVALID_ERROR
+    return user, None
+
+
+# ------------------------------------------------------------------ #
+# Routes                                                            #
 # ------------------------------------------------------------------ #
 
 @app.route("/")
@@ -70,6 +99,8 @@ def landing():
 
 @app.route("/register", methods=["GET", "POST"])
 def register():
+    if _is_logged_in():
+        return redirect(url_for("landing"))
     if request.method == "GET":
         return render_template("register.html")
 
@@ -93,9 +124,34 @@ def register():
     return redirect(url_for("login"))
 
 
-@app.route("/login")
+@app.route("/login", methods=["GET", "POST"])
 def login():
-    return render_template("login.html")
+    if _is_logged_in():
+        return redirect(url_for("landing"))
+    if request.method == "GET":
+        return render_template("login.html")
+
+    email = request.form.get("email", "").strip().lower()
+    password = request.form.get("password", "")  # not trimmed on purpose
+
+    user, error = _authenticate(email, password)
+    if error is not None:
+        return render_template("login.html", error=error, email=email)
+
+    session.clear()  # drop any old session data before starting a new one
+    session["user_id"] = user["id"]
+    session["user_name"] = user["name"]
+    flash(LOGIN_WELCOME_MESSAGE.format(name=user["name"]), "success")  # after clear()
+    return redirect(url_for("landing"))
+
+
+@app.route("/logout")
+def logout():
+    was_logged_in = _is_logged_in()
+    session.clear()
+    if was_logged_in:
+        flash(LOGOUT_MESSAGE, "info")  # after clear(), which would erase it
+    return redirect(url_for("landing"))
 
 
 @app.route("/terms")
@@ -111,11 +167,6 @@ def privacy():
 # ------------------------------------------------------------------ #
 # Placeholder routes — students will implement these                  #
 # ------------------------------------------------------------------ #
-
-@app.route("/logout")
-def logout():
-    return "Logout — coming in Step 3"
-
 
 @app.route("/profile")
 def profile():
