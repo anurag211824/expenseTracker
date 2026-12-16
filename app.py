@@ -1,8 +1,27 @@
-from flask import Flask, render_template
+import os
+import sqlite3
 
-from database.db import get_db, init_db, seed_db
+from flask import Flask, flash, redirect, render_template, request, url_for
+
+from database.db import create_user, get_db, get_user_by_email, init_db, seed_db
 
 app = Flask(__name__)
+# Needed for flash(). The fallback is for local development only.
+app.secret_key = os.environ.get("SECRET_KEY", "dev-only-insecure-key")
+
+
+# ------------------------------------------------------------------ #
+# Registration messages                                               #
+# ------------------------------------------------------------------ #
+
+NAME_REQUIRED_ERROR = "Please enter your name."
+EMAIL_REQUIRED_ERROR = "Please enter your email address."
+EMAIL_INVALID_ERROR = "Please enter a valid email address."
+PASSWORD_SHORT_ERROR = "Password must be at least 8 characters."
+EMAIL_TAKEN_ERROR = "That email is already registered."
+REGISTER_SUCCESS_MESSAGE = "Account created — please sign in."
+
+MIN_PASSWORD_LENGTH = 8
 
 
 # ------------------------------------------------------------------ #
@@ -15,6 +34,32 @@ with app.app_context():
 
 
 # ------------------------------------------------------------------ #
+# Validation helpers                                                  #
+# ------------------------------------------------------------------ #
+
+def _is_valid_email(email):
+    """Simple structural check: one @, text on both sides, a dot in the domain."""
+    if email.count("@") != 1:
+        return False
+    local, domain = email.split("@")
+    return bool(local) and "." in domain and not domain.startswith(".") \
+        and not domain.endswith(".")
+
+
+def _validate_registration(name, email, password):
+    """Return the first validation error message, or None if the input is valid."""
+    if not name:
+        return NAME_REQUIRED_ERROR
+    if not email:
+        return EMAIL_REQUIRED_ERROR
+    if not _is_valid_email(email):
+        return EMAIL_INVALID_ERROR
+    if len(password) < MIN_PASSWORD_LENGTH:
+        return PASSWORD_SHORT_ERROR
+    return None
+
+
+# ------------------------------------------------------------------ #
 # Routes                                                              #
 # ------------------------------------------------------------------ #
 
@@ -23,9 +68,29 @@ def landing():
     return render_template("landing.html")
 
 
-@app.route("/register")
+@app.route("/register", methods=["GET", "POST"])
 def register():
-    return render_template("register.html")
+    if request.method == "GET":
+        return render_template("register.html")
+
+    name = request.form.get("name", "").strip()
+    email = request.form.get("email", "").strip().lower()
+    password = request.form.get("password", "")  # not trimmed on purpose
+
+    error = _validate_registration(name, email, password)
+    if error is None and get_user_by_email(email) is not None:
+        error = EMAIL_TAKEN_ERROR
+    if error is None:
+        try:
+            create_user(name, email, password)
+        except sqlite3.IntegrityError:  # duplicate slipped past the check
+            error = EMAIL_TAKEN_ERROR
+
+    if error is not None:
+        return render_template("register.html", error=error, name=name, email=email)
+
+    flash(REGISTER_SUCCESS_MESSAGE, "success")
+    return redirect(url_for("login"))
 
 
 @app.route("/login")

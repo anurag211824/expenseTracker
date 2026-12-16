@@ -15,7 +15,7 @@ expense-tracker/
 ├── app.py              # All routes — single file, no blueprints
 ├── database/
 │   ├── __init__.py
-│   └── db.py           # SQLite helpers: get_db(), init_db(), seed_db() — currently a comment-only stub
+│   └── db.py           # SQLite helpers: get_db(), init_db(), seed_db(), get_user_by_email(), create_user()
 ├── templates/
 │   ├── base.html       # Shared layout (blocks: title, head, content) — all templates must extend this
 │   └── *.html          # One template per page
@@ -81,9 +81,9 @@ venv/Scripts/pip install -r requirements.txt
 # Run dev server (port 5001, debug mode with auto-reload)
 venv/Scripts/python app.py
 
-# Tests (none exist yet; pytest and pytest-flask are installed)
+# Tests (tests/test_db.py, tests/test_register.py)
 venv/Scripts/python -m pytest
-venv/Scripts/python -m pytest tests/test_foo.py        # one file
+venv/Scripts/python -m pytest tests/test_db.py         # one file
 venv/Scripts/python -m pytest -k "test_name"           # one test by name
 venv/Scripts/python -m pytest -s                       # show output
 ```
@@ -97,7 +97,7 @@ In a normal activated shell, plain `python app.py` and `pytest` work too (`sourc
 | Route | Status |
 |---|---|
 | `GET /` | Implemented — renders `landing.html` |
-| `GET /register` | Implemented (GET only, no form handling yet) — renders `register.html` |
+| `GET, POST /register` | Implemented (Step 2) — validates, creates the user, flashes and redirects to `/login` |
 | `GET /login` | Implemented (GET only, no form handling yet) — renders `login.html` |
 | `GET /terms` | Implemented — renders `terms.html` |
 | `GET /privacy` | Implemented — renders `privacy.html` |
@@ -118,7 +118,8 @@ In a normal activated shell, plain `python app.py` and `pytest` work too (`sourc
 - **Never put DB logic in route functions** — it belongs in `database/db.py`
 - **Never install new packages** mid-feature without flagging it — keep `requirements.txt` in sync
 - **Never use JS frameworks** — the frontend is intentionally vanilla
-- **`database/db.py` contains only a comment spec** and `app.py` doesn't import it — do not assume helpers exist until the step that implements them
+- **Only the helpers listed above exist in `database/db.py`** — do not assume others (expense queries, etc.) exist until the step that implements them
+- **Never import `app` at module level in tests** — importing it runs `init_db()`/`seed_db()` on whatever `DB_PATH` is set; monkeypatch `database.db.DB_PATH` to a temp file first (see `tests/test_register.py`)
 - **FK enforcement is manual** — SQLite foreign keys are off by default; `get_db()` must run `PRAGMA foreign_keys = ON` on every connection
 - **The navbar in `base.html` is static** (always "Sign in" / "Get started") — it doesn't reflect login state yet
 - The app runs on **port 5001**, not the Flask default 5000 — don't change this

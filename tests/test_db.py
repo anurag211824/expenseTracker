@@ -282,3 +282,48 @@ def test_rows_support_dict_access(seeded_conn):
     assert row["email"] == "demo@spendly.com"
     assert set(row.keys()) == {"id", "name", "email"}
     assert dict(row)["name"] == "Demo User"
+
+
+# ------------------------------------------------------------------ #
+# User helpers                                                        #
+# ------------------------------------------------------------------ #
+
+def test_get_user_by_email_returns_row(seeded_conn):
+    user = db.get_user_by_email("demo@spendly.com")
+    assert isinstance(user, sqlite3.Row)
+    assert user["name"] == "Demo User"
+    assert user["email"] == "demo@spendly.com"
+    assert check_password_hash(user["password_hash"], "demo123")
+
+
+def test_get_user_by_email_returns_none_for_unknown(seeded_conn):
+    assert db.get_user_by_email("nobody@example.com") is None
+
+
+def test_get_user_by_email_on_empty_db_returns_none(conn):
+    assert db.get_user_by_email("demo@spendly.com") is None
+
+
+def test_create_user_returns_new_id(conn):
+    user_id = db.create_user("Asha Rao", "asha@example.com", "secret123")
+    assert count(conn, "users") == 1
+    row = conn.execute(
+        "SELECT id, name, email FROM users WHERE email = ?", ("asha@example.com",)
+    ).fetchone()
+    assert row["id"] == user_id
+    assert row["name"] == "Asha Rao"
+
+
+def test_create_user_hashes_password(conn):
+    db.create_user("Asha Rao", "asha@example.com", "secret123")
+    password_hash = conn.execute(
+        "SELECT password_hash FROM users WHERE email = ?", ("asha@example.com",)
+    ).fetchone()["password_hash"]
+    assert password_hash != "secret123"
+    assert check_password_hash(password_hash, "secret123")
+
+
+def test_create_user_duplicate_raises_integrity_error(seeded_conn):
+    with pytest.raises(sqlite3.IntegrityError, match="UNIQUE"):
+        db.create_user("Copycat", "demo@spendly.com", "secret123")
+    assert count(seeded_conn, "users") == 1
