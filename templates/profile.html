@@ -96,7 +96,7 @@
                                 </td>
                                 <td role="cell" class="profile-description">{{ transaction.description }}</td>
                                 <td role="cell" class="profile-category">
-                                    <span class="profile-badge">{{ transaction.category }}</span>
+                                    <span class="profile-badge profile-cat-{{ transaction.category|lower }}">{{ transaction.category }}</span>
                                 </td>
                                 <td role="cell" class="profile-amount">{{ transaction.amount|inr }}</td>
                             </tr>
@@ -115,7 +115,7 @@
                 </h2>
                 <ol class="profile-breakdown">
                     {% for category in categories %}
-                    <li>
+                    <li class="profile-cat-{{ category.name|lower }}">
                         <div class="profile-category-row">
                             <span class="profile-category-name">{{ category.name }}</span>
                             <span class="profile-category-total">{{ category.total|inr }}</span>

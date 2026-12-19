@@ -193,10 +193,20 @@
 
 .profile-description { overflow-wrap: anywhere; }
 
+/* One colour per category, shared by its badge, name and bar. Each is dark
+   enough to read as text on white and on its own light badge tint. */
+.profile-cat-bills         { --category: #0b68b2; }
+.profile-cat-food          { --category: #a94e00; }
+.profile-cat-shopping      { --category: #c11a8e; }
+.profile-cat-entertainment { --category: #4c34ac; }
+.profile-cat-transport     { --category: #017b37; }
+.profile-cat-health        { --category: #941328; }
+.profile-cat-other         { --category: #615d56; }
+
 .profile-badge {
     display: inline-block;
-    background: var(--paper-warm);
-    color: var(--ink-soft);
+    background: color-mix(in srgb, var(--category, var(--ink-muted)) 12%, white);
+    color: var(--category, var(--ink-soft));
     border-radius: 999px;
     padding: 0 0.5rem;
     font-size: 0.75rem;
@@ -233,7 +243,8 @@
 
 .profile-category-name {
     margin-right: auto;
-    font-weight: 500;
+    font-weight: 600;
+    color: var(--category, var(--ink));
 }
 
 .profile-category-total,
@@ -256,7 +267,7 @@
 .profile-bar {
     width: var(--share);
     height: 100%;
-    background: var(--accent);
+    background: var(--category, var(--accent));
     border-radius: 999px;
 }
 

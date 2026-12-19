@@ -302,6 +302,23 @@ def test_category_breakdown(client):
     assert [int(width) for width in bar_widths] == [pct for _, _, pct in EXPECTED_CATEGORIES]
 
 
+def test_category_colours(client):
+    css = (PROJECT_ROOT / "static" / "css" / "profile.css").read_text(encoding="utf-8")
+    colours = dict(re.findall(r"^\.profile-cat-(\w+)\s*\{ --category: (#[0-9a-f]{6}); \}", css, re.M))
+    assert set(colours) == {category.lower() for category in db.CATEGORIES}
+    assert len(set(colours.values())) == len(db.CATEGORIES)  # no two share a colour
+
+    login(client)
+    body = profile_body(client)
+    badges = re.findall(r'class="profile-badge profile-cat-(\w+)">([^<]+)<', body)
+    assert [name for _, name in badges] == [row[2] for row in EXPECTED_ROWS]
+    assert all(css_name == name.lower() for css_name, name in badges)
+
+    # The breakdown's class sits on the <li>, so the name and bar share its colour
+    items = re.findall(r'<li class="profile-cat-(\w+)">', body)
+    assert items == [name.lower() for name, _, _ in EXPECTED_CATEGORIES]
+
+
 def test_sample_figures_agree(flask_app):
     before = tuple(db.SAMPLE_EXPENSES)
     transactions = flask_app._sample_transactions()
