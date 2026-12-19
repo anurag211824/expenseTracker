@@ -98,8 +98,8 @@ In a normal activated shell, plain `python app.py` and `pytest` work too (`sourc
 | Route | Status |
 |---|---|
 | `GET /` | Implemented — renders `landing.html` |
-| `GET, POST /register` | Implemented (Step 2) — validates, creates the user, flashes and redirects to `/login`; logged-in users are redirected to `/` |
-| `GET, POST /login` | Implemented (Step 3) — checks the password, starts the session (`user_id`, `user_name`), flashes and redirects to `/`; logged-in users are redirected to `/` |
+| `GET, POST /register` | Implemented (Step 2) — validates, creates the user, flashes and redirects to `/login`; logged-in users are redirected to `/profile` |
+| `GET, POST /login` | Implemented (Step 3) — checks the password, starts the session (`user_id`, `user_name`), flashes and redirects to `/profile`; logged-in users are redirected to `/profile` |
 | `GET /terms` | Implemented — renders `terms.html` |
 | `GET /privacy` | Implemented — renders `privacy.html` |
 | `GET /logout` | Implemented (Step 3) — clears the session, flashes "You have been signed out." and redirects to `/` |

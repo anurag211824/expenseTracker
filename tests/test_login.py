@@ -85,6 +85,10 @@ def redirects_to_landing(response):
     return response.status_code == 302 and response.headers["Location"].endswith("/")
 
 
+def redirects_to_profile(response):
+    return response.status_code == 302 and response.headers["Location"].endswith("/profile")
+
+
 # ------------------------------------------------------------------ #
 # GET /login                                                          #
 # ------------------------------------------------------------------ #
@@ -105,7 +109,7 @@ def test_get_login_renders_form(client):
 
 def test_demo_login_redirects_and_sets_session(client):
     response = login(client)
-    assert redirects_to_landing(response)
+    assert redirects_to_profile(response)
 
     sess = session_of(client)
     assert sess["user_id"] == db.get_user_by_email(DEMO_EMAIL)["id"]
@@ -127,10 +131,11 @@ def test_welcome_message_shown_once(client):
     response = login(client, follow=True)
     body = text(response)
     assert response.status_code == 200
+    assert response.request.path == "/profile"
     assert f"Welcome back, {DEMO_NAME}!" in body
     assert "flash-success" in body
 
-    second = text(client.get("/"))
+    second = text(client.get("/profile"))
     assert f"Welcome back, {DEMO_NAME}!" not in second
     assert "flash-success" not in second
 
@@ -252,7 +257,7 @@ def test_logged_in_redirected_from_auth_pages(client, method, path):
     data = {"name": "New Person", "email": "new@example.com", "password": "secret123"}
     response = getattr(client, method)(path, data=data if method == "post" else None)
 
-    assert redirects_to_landing(response)
+    assert redirects_to_profile(response)
     assert user_count() == before
     assert db.get_user_by_email("new@example.com") is None
     assert session_of(client)["user_id"] == demo_id

@@ -202,7 +202,7 @@ def landing():
 @app.route("/register", methods=["GET", "POST"])
 def register():
     if _is_logged_in():
-        return redirect(url_for("landing"))
+        return redirect(url_for("profile"))
     if request.method == "GET":
         return render_template("register.html")
 
@@ -229,7 +229,7 @@ def register():
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if _is_logged_in():
-        return redirect(url_for("landing"))
+        return redirect(url_for("profile"))
     if request.method == "GET":
         return render_template("login.html")
 
@@ -244,7 +244,7 @@ def login():
     session["user_id"] = user["id"]
     session["user_name"] = user["name"]
     flash(LOGIN_WELCOME_MESSAGE.format(name=user["name"]), "success")  # after clear()
-    return redirect(url_for("landing"))
+    return redirect(url_for("profile"))
 
 
 @app.route("/logout")
