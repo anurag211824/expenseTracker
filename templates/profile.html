@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block title %}Your profile — Spendly{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/profile.css') }}">
+{% endblock %}
+
+{% block content %}
+
+{# Icons are inline SVGs from Lucide (ISC licence), so no script or CDN is needed. #}
+<div class="profile">
+    <div class="profile-inner">
+
+        <section class="profile-card profile-user">
+            <div class="profile-avatar" aria-hidden="true">{{ user.initials }}</div>
+            <div class="profile-identity">
+                <h1 class="profile-name">{{ user.name }}</h1>
+                <p class="profile-meta">{{ user.email }}</p>
+                <p class="profile-meta">
+                    Member since
+                    <time datetime="{{ user.member_since }}">{{ user.member_since|display_date }}</time>
+                </p>
+            </div>
+        </section>
+
+        <div class="profile-note">
+            <svg class="profile-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>
+            </svg>
+            <p>
+                <strong>Sample data.</strong>
+                The email, member-since date and all figures on this page are examples, not your own.
+            </p>
+        </div>
+
+        <section aria-labelledby="summary-heading">
+            <h2 id="summary-heading" class="profile-heading">Summary</h2>
+            <dl class="profile-stats">
+                <div class="profile-card profile-stat">
+                    <dt class="profile-stat-label">
+                        <svg class="profile-icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>
+                        </svg>
+                        Total spent
+                    </dt>
+                    <dd class="profile-stat-value">{{ summary.total_spent|inr }}</dd>
+                </div>
+                <div class="profile-card profile-stat">
+                    <dt class="profile-stat-label">
+                        <svg class="profile-icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/>
+                        </svg>
+                        Transactions
+                    </dt>
+                    <dd class="profile-stat-value">{{ summary.transaction_count }}</dd>
+                </div>
+                <div class="profile-card profile-stat">
+                    <dt class="profile-stat-label">
+                        <svg class="profile-icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5"/>
+                        </svg>
+                        Top category
+                    </dt>
+                    <dd class="profile-stat-value">{{ summary.top_category }}</dd>
+                </div>
+            </dl>
+        </section>
+
+        <div class="profile-columns">
+
+            <section class="profile-card" aria-labelledby="transactions-heading">
+                <h2 id="transactions-heading" class="profile-heading">
+                    <svg class="profile-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>
+                    </svg>
+                    Recent transactions
+                </h2>
+                {# The roles keep this a table for screen readers when phone styles change its display. #}
+                <div class="profile-table-wrap" role="region"
+                     aria-labelledby="transactions-heading" tabindex="0">
+                    <table class="profile-table" role="table" aria-labelledby="transactions-heading">
+                        <thead role="rowgroup">
+                            <tr role="row">
+                                <th scope="col" role="columnheader">Date</th>
+                                <th scope="col" role="columnheader">Description</th>
+                                <th scope="col" role="columnheader">Category</th>
+                                <th scope="col" role="columnheader" class="profile-amount">Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody role="rowgroup">
+                            {% for transaction in transactions %}
+                            <tr role="row">
+                                <td role="cell" class="profile-date">
+                                    <time datetime="{{ transaction.date }}">{{ transaction.date|display_date }}</time>
+                                </td>
+                                <td role="cell" class="profile-description">{{ transaction.description }}</td>
+                                <td role="cell" class="profile-category">
+                                    <span class="profile-badge">{{ transaction.category }}</span>
+                                </td>
+                                <td role="cell" class="profile-amount">{{ transaction.amount|inr }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="profile-card" aria-labelledby="breakdown-heading">
+                <h2 id="breakdown-heading" class="profile-heading">
+                    <svg class="profile-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/>
+                    </svg>
+                    Spending by category
+                </h2>
+                <ol class="profile-breakdown">
+                    {% for category in categories %}
+                    <li>
+                        <div class="profile-category-row">
+                            <span class="profile-category-name">{{ category.name }}</span>
+                            <span class="profile-category-total">{{ category.total|inr }}</span>
+                            <span class="profile-category-share">{{ category.percentage }}%</span>
+                        </div>
+                        <div class="profile-bar-track" aria-hidden="true">
+                            <div class="profile-bar" style="--share: {{ category.percentage }}%"></div>
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ol>
+            </section>
+
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

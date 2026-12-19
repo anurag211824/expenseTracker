@@ -24,7 +24,8 @@ expense-tracker/
 │   │   ├── style.css       # Global styles (loaded by base.html)
 │   │   ├── landing.css     # Landing-page-only styles
 │   │   ├── auth.css        # Login/register styles
-│   │   └── legal.css       # Terms/privacy styles
+│   │   ├── legal.css       # Terms/privacy styles
+│   │   └── profile.css     # Profile page styles
 │   └── js/
 │       ├── main.js         # Global vanilla JS
 │       └── landing.js      # Landing page JS (hero video modal)
@@ -81,7 +82,7 @@ venv/Scripts/pip install -r requirements.txt
 # Run dev server (port 5001, debug mode with auto-reload)
 venv/Scripts/python app.py
 
-# Tests (tests/test_db.py, tests/test_register.py, tests/test_login.py)
+# Tests (tests/test_db.py, tests/test_register.py, tests/test_login.py, tests/test_profile.py)
 venv/Scripts/python -m pytest
 venv/Scripts/python -m pytest tests/test_db.py         # one file
 venv/Scripts/python -m pytest -k "test_name"           # one test by name
@@ -102,7 +103,7 @@ In a normal activated shell, plain `python app.py` and `pytest` work too (`sourc
 | `GET /terms` | Implemented — renders `terms.html` |
 | `GET /privacy` | Implemented — renders `privacy.html` |
 | `GET /logout` | Implemented (Step 3) — clears the session, flashes "You have been signed out." and redirects to `/` |
-| `GET /profile` | Stub — Step 4 |
+| `GET /profile` | Implemented (Step 4, design only) — renders `profile.html` with the session user's name and fixed sample data, no database queries yet; logged-out users are flashed a message and redirected to `/login` |
 | `GET /expenses/add` | Stub — Step 7 |
 | `GET /expenses/<id>/edit` | Stub — Step 8 |
 | `GET /expenses/<id>/delete` | Stub — Step 9 |
@@ -121,7 +122,7 @@ In a normal activated shell, plain `python app.py` and `pytest` work too (`sourc
 - **Only the helpers listed above exist in `database/db.py`** — do not assume others (expense queries, etc.) exist until the step that implements them
 - **Never import `app` at module level in tests** — importing it runs `init_db()`/`seed_db()` on whatever `DB_PATH` is set; monkeypatch `database.db.DB_PATH` to a temp file first (see `tests/test_register.py`)
 - **FK enforcement is manual** — SQLite foreign keys are off by default; `get_db()` must run `PRAGMA foreign_keys = ON` on every connection
-- **The navbar in `base.html` reads `session`** (`user_id` / `user_name`): the user's name and "Sign out" when logged in, "Sign in" / "Get started" otherwise
+- **The navbar in `base.html` reads `session`** (`user_id` / `user_name`): the user's name (a link to `/profile`) and "Sign out" when logged in, "Sign in" / "Get started" otherwise
 - **Flash messages are rendered once, in `base.html`** — don't add `get_flashed_messages()` loops to individual templates
 - **Call `flash()` after `session.clear()`**, never before — flashes live in the session and would be wiped
 - The app runs on **port 5001**, not the Flask default 5000 — don't change this
