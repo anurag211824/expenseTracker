@@ -32,6 +32,12 @@
     margin-bottom: 1rem;
 }
 
+/* Shown in a section's card when there is nothing to list */
+.profile-empty {
+    font-size: 0.875rem;
+    color: var(--ink-muted);
+}
+
 .profile-icon {
     flex-shrink: 0;
     width: 1rem;
@@ -50,7 +56,7 @@
 }
 
 /* ------------------------------------------------------------------ */
-/* User card and sample-data note                                      */
+/* User card                                                           */
 /* ------------------------------------------------------------------ */
 
 .profile-user {
@@ -88,23 +94,6 @@
     font-size: 0.875rem;
     color: var(--ink-muted);
     overflow-wrap: anywhere;
-}
-
-/* Same look as .flash-info, with darker text for contrast */
-.profile-note {
-    display: flex;
-    gap: 0.5rem;
-    background: var(--accent-2-light);
-    color: var(--ink-soft);
-    border: 1px solid #f0d9b5;
-    border-radius: var(--radius-sm);
-    padding: 0.75rem 1rem;
-    font-size: 0.875rem;
-}
-
-.profile-note .profile-icon {
-    margin-top: 0.2rem; /* centres the icon on the first line of text */
-    color: var(--accent-2);
 }
 
 /* ------------------------------------------------------------------ */

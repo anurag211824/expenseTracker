@@ -135,6 +135,55 @@ def get_user_by_email(email):
         conn.close()
 
 
+def get_user_by_id(user_id):
+    """Return the user's id, name, email and created_at (sqlite3.Row), or None.
+
+    The password hash is left out on purpose.
+    """
+    conn = get_db()
+    try:
+        return conn.execute(
+            "SELECT id, name, email, created_at FROM users WHERE id = ?",
+            (user_id,),
+        ).fetchone()
+    finally:
+        conn.close()
+
+
+def get_recent_expenses(user_id, limit=10):
+    """Return the user's latest expenses as a list of sqlite3.Row, newest first.
+
+    Expenses with the same date are ordered by highest id first.
+    """
+    conn = get_db()
+    try:
+        return conn.execute(
+            "SELECT id, date, description, category, amount FROM expenses "
+            "WHERE user_id = ? ORDER BY date DESC, id DESC LIMIT ?",
+            (user_id, limit),
+        ).fetchall()
+    finally:
+        conn.close()
+
+
+def get_category_totals(user_id):
+    """Return one sqlite3.Row (category, total, expense_count) per category used.
+
+    Covers all of the user's expenses, highest total first, ties in alphabetical order.
+    """
+    conn = get_db()
+    try:
+        # ROUND removes float noise, so equal totals really compare as equal
+        return conn.execute(
+            "SELECT category, ROUND(SUM(amount), 2) AS total, COUNT(*) AS expense_count "
+            "FROM expenses WHERE user_id = ? "
+            "GROUP BY category ORDER BY total DESC, category ASC",
+            (user_id,),
+        ).fetchall()
+    finally:
+        conn.close()
+
+
 def create_user(name, email, password):
     """Hash the password, insert the user and return the new user's id.
 

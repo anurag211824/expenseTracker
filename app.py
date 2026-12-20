@@ -6,10 +6,12 @@ from flask import Flask, flash, redirect, render_template, request, session, url
 from werkzeug.security import check_password_hash
 
 from database.db import (
-    SAMPLE_EXPENSES,
     create_user,
+    get_category_totals,
     get_db,
+    get_recent_expenses,
     get_user_by_email,
+    get_user_by_id,
     init_db,
     seed_db,
 )
@@ -44,25 +46,10 @@ LOGOUT_MESSAGE = "You have been signed out."
 
 
 # ------------------------------------------------------------------ #
-# Profile message and sample data                                     #
+# Profile message                                                     #
 # ------------------------------------------------------------------ #
 
 PROFILE_LOGIN_REQUIRED_MESSAGE = "Please sign in to view your profile."
-
-# Placeholder profile data until the page reads from the database.
-SAMPLE_EMAIL = "sample@example.com"
-SAMPLE_MEMBER_SINCE = "2026-01-15"
-# One date per SAMPLE_EXPENSES entry, oldest first.
-SAMPLE_EXPENSE_DATES = (
-    "2026-11-02",
-    "2026-11-05",
-    "2026-11-08",
-    "2026-11-12",
-    "2026-11-15",
-    "2026-11-19",
-    "2026-11-23",
-    "2026-11-27",
-)
 
 
 # ------------------------------------------------------------------ #
@@ -124,8 +111,14 @@ def _authenticate(email, password):
 
 @app.template_filter("inr")
 def format_inr(amount):
-    """Format an amount as rupees, e.g. 8194.25 -> ₹8,194.25."""
-    return f"₹{amount:,.2f}"
+    """Format rupees with Indian digit grouping, e.g. 12345678.9 -> ₹1,23,45,678.90."""
+    sign = "-" if amount < 0 else ""
+    whole, paise = f"{abs(amount):.2f}".split(".")  # round before grouping
+    head, groups = whole[:-3], [whole[-3:]]
+    while head:
+        groups.insert(0, head[-2:])
+        head = head[:-2]
+    return f"₹{sign}{','.join(groups)}.{paise}"
 
 
 @app.template_filter("display_date")
@@ -149,45 +142,68 @@ def _initials(name):
     return letters.upper()
 
 
-def _sample_transactions():
-    """Return the sample expenses as new dicts, newest first."""
-    transactions = [
-        {
-            "date": expense_date,
-            "description": description,
-            "category": category,
-            "amount": amount,
-        }
-        for (category, amount, description), expense_date in zip(
-            SAMPLE_EXPENSES, SAMPLE_EXPENSE_DATES, strict=True
-        )
-    ]
-    return sorted(transactions, key=lambda row: row["date"], reverse=True)
+# ------------------------------------------------------------------ #
+# Profile section 1: transaction history                              #
+# ------------------------------------------------------------------ #
 
+def _build_transactions(expenses):
+    """Return the expense rows as dicts for the transactions table, in the same order.
 
-def _summarize(transactions):
-    """Return (summary, categories) for a non-empty list of transactions.
-
-    Categories are ordered from the highest total to the lowest.
+    Each row has date, description, category and amount. A null, empty or blank
+    description becomes None.
     """
-    total_spent = sum(row["amount"] for row in transactions)
-
-    totals = {}
-    for row in transactions:
-        totals[row["category"]] = totals.get(row["category"], 0) + row["amount"]
-    categories = [
-        {"name": name, "total": total, "percentage": round(100 * total / total_spent)}
-        for name, total in sorted(
-            totals.items(), key=lambda item: item[1], reverse=True
+    transactions = []
+    for row in expenses:
+        description = row["description"]
+        if not description or not description.strip():
+            description = None
+        transactions.append(
+            {
+                "date": row["date"],
+                "description": description,
+                "category": row["category"],
+                "amount": row["amount"],
+            }
         )
-    ]
+    return transactions
 
-    summary = {
-        "total_spent": total_spent,
-        "transaction_count": len(transactions),
-        "top_category": categories[0]["name"],
+
+# ------------------------------------------------------------------ #
+# Profile section 2: summary stats                                    #
+# ------------------------------------------------------------------ #
+
+def _build_summary(category_totals):
+    """Return total_spent, transaction_count and top_category for the summary.
+
+    Each row has category, total and expense_count, highest total first.
+    With no rows, the numbers are 0 and top_category is None.
+    """
+    return {
+        "total_spent": sum(row["total"] for row in category_totals),
+        "transaction_count": sum(row["expense_count"] for row in category_totals),
+        "top_category": category_totals[0]["category"] if category_totals else None,
     }
-    return summary, categories
+
+
+# ------------------------------------------------------------------ #
+# Profile section 3: category breakdown                               #
+# ------------------------------------------------------------------ #
+
+def _build_category_breakdown(category_totals):
+    """Return a name, total and percentage dict per category, in the same order.
+
+    Each row has category, total and expense_count. The percentage is the share of
+    all spending as a whole number, or 0 if nothing was spent.
+    """
+    total_spent = sum(row["total"] for row in category_totals)
+    return [
+        {
+            "name": row["category"],
+            "total": row["total"],
+            "percentage": round(100 * row["total"] / total_spent) if total_spent else 0,
+        }
+        for row in category_totals
+    ]
 
 
 # ------------------------------------------------------------------ #
@@ -258,24 +274,25 @@ def logout():
 
 @app.route("/profile")
 def profile():
-    if not _is_logged_in():
-        flash(PROFILE_LOGIN_REQUIRED_MESSAGE, "info")
+    account = get_user_by_id(session["user_id"]) if _is_logged_in() else None
+    if account is None:  # signed out, or the account no longer exists
+        session.clear()
+        flash(PROFILE_LOGIN_REQUIRED_MESSAGE, "info")  # after clear(), which would erase it
         return redirect(url_for("login"))
 
-    transactions = _sample_transactions()
-    summary, categories = _summarize(transactions)
     user = {
-        "name": session["user_name"],
-        "initials": _initials(session["user_name"]),
-        "email": SAMPLE_EMAIL,
-        "member_since": SAMPLE_MEMBER_SINCE,
+        "name": account["name"],
+        "initials": _initials(account["name"]),
+        "email": account["email"],
+        "member_since": account["created_at"],
     }
+    category_totals = get_category_totals(account["id"])
     return render_template(
         "profile.html",
         user=user,
-        summary=summary,
-        transactions=transactions,
-        categories=categories,
+        summary=_build_summary(category_totals),
+        transactions=_build_transactions(get_recent_expenses(account["id"])),
+        categories=_build_category_breakdown(category_totals),
     )
 
 
