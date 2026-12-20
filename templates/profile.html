@@ -17,22 +17,14 @@
             <div class="profile-identity">
                 <h1 class="profile-name">{{ user.name }}</h1>
                 <p class="profile-meta">{{ user.email }}</p>
+                {% if user.member_since %}
                 <p class="profile-meta">
                     Member since
                     <time datetime="{{ user.member_since }}">{{ user.member_since|display_date }}</time>
                 </p>
+                {% endif %}
             </div>
         </section>
-
-        <div class="profile-note">
-            <svg class="profile-icon" viewBox="0 0 24 24" aria-hidden="true">
-                <circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>
-            </svg>
-            <p>
-                <strong>Sample data.</strong>
-                The email, member-since date and all figures on this page are examples, not your own.
-            </p>
-        </div>
 
         <section aria-labelledby="summary-heading">
             <h2 id="summary-heading" class="profile-heading">Summary</h2>
@@ -62,7 +54,7 @@
                         </svg>
                         Top category
                     </dt>
-                    <dd class="profile-stat-value">{{ summary.top_category }}</dd>
+                    <dd class="profile-stat-value">{{ summary.top_category or "—" }}</dd>
                 </div>
             </dl>
         </section>
@@ -76,6 +68,7 @@
                     </svg>
                     Recent transactions
                 </h2>
+                {% if transactions %}
                 {# The roles keep this a table for screen readers when phone styles change its display. #}
                 <div class="profile-table-wrap" role="region"
                      aria-labelledby="transactions-heading" tabindex="0">
@@ -94,7 +87,7 @@
                                 <td role="cell" class="profile-date">
                                     <time datetime="{{ transaction.date }}">{{ transaction.date|display_date }}</time>
                                 </td>
-                                <td role="cell" class="profile-description">{{ transaction.description }}</td>
+                                <td role="cell" class="profile-description">{{ transaction.description or "—" }}</td>
                                 <td role="cell" class="profile-category">
                                     <span class="profile-badge profile-cat-{{ transaction.category|lower }}">{{ transaction.category }}</span>
                                 </td>
@@ -104,6 +97,9 @@
                         </tbody>
                     </table>
                 </div>
+                {% else %}
+                <p class="profile-empty">No expenses yet.</p>
+                {% endif %}
             </section>
 
             <section class="profile-card" aria-labelledby="breakdown-heading">
@@ -113,6 +109,7 @@
                     </svg>
                     Spending by category
                 </h2>
+                {% if categories %}
                 <ol class="profile-breakdown">
                     {% for category in categories %}
                     <li class="profile-cat-{{ category.name|lower }}">
@@ -127,6 +124,9 @@
                     </li>
                     {% endfor %}
                 </ol>
+                {% else %}
+                <p class="profile-empty">No expenses yet.</p>
+                {% endif %}
             </section>
 
         </div>

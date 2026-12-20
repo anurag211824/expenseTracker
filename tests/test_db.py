@@ -327,3 +327,95 @@ def test_create_user_duplicate_raises_integrity_error(seeded_conn):
     with pytest.raises(sqlite3.IntegrityError, match="UNIQUE"):
         db.create_user("Copycat", "demo@spendly.com", "secret123")
     assert count(seeded_conn, "users") == 1
+
+
+def test_get_user_by_id_returns_row_without_password_hash(conn):
+    user_id = db.create_user("Asha Rao", "asha@example.com", "secret123")
+    user = db.get_user_by_id(user_id)
+    assert isinstance(user, sqlite3.Row)
+    assert set(user.keys()) == {"id", "name", "email", "created_at"}
+    assert (user["id"], user["name"], user["email"]) == (
+        user_id, "Asha Rao", "asha@example.com",
+    )
+    assert re.fullmatch(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}", user["created_at"])
+
+
+def test_get_user_by_id_returns_none_for_unknown(seeded_conn):
+    assert db.get_user_by_id(9999) is None
+
+
+# ------------------------------------------------------------------ #
+# Expense helpers                                                     #
+# ------------------------------------------------------------------ #
+
+def add_expenses(connection, user_id, rows):
+    """Insert (amount, category, date, description) rows and return their ids in order."""
+    with connection:
+        return [
+            connection.execute(
+                "INSERT INTO expenses (user_id, amount, category, date, description) "
+                "VALUES (?, ?, ?, ?, ?)",
+                (user_id, *row),
+            ).lastrowid
+            for row in rows
+        ]
+
+
+@pytest.fixture
+def user_id(conn):
+    return db.create_user("Asha Rao", "asha@example.com", "secret123")
+
+
+def test_recent_expenses_order_and_columns(conn, user_id):
+    middle, newest_a, oldest, newest_b = add_expenses(conn, user_id, [
+        (10.0, "Food", "2026-11-05", "middle"),
+        (20.0, "Bills", "2026-11-09", "newest, added first"),
+        (30.0, "Other", "2026-10-31", None),
+        (40.0, "Health", "2026-11-09", "newest, added last"),
+    ])
+    rows = db.get_recent_expenses(user_id)
+    assert [row["id"] for row in rows] == [newest_b, newest_a, middle, oldest]
+    assert set(rows[0].keys()) == {"id", "date", "description", "category", "amount"}
+    assert rows[-1]["description"] is None
+
+
+def test_recent_expenses_limit(conn, user_id):
+    ids = add_expenses(conn, user_id, [
+        (1.0, "Food", f"2026-11-{day:02d}", None) for day in range(1, 13)
+    ])
+    newest_first = ids[::-1]
+    assert [row["id"] for row in db.get_recent_expenses(user_id)] == newest_first[:10]
+    assert [row["id"] for row in db.get_recent_expenses(user_id, limit=3)] == newest_first[:3]
+
+
+def test_category_totals_cover_all_expenses(conn, user_id):
+    add_expenses(conn, user_id, [(10.5, "Food", "2026-11-01", None)] * 12)
+    add_expenses(conn, user_id, [(500.0, "Bills", "2020-01-01", None)])
+    rows = db.get_category_totals(user_id)
+    assert [tuple(row) for row in rows] == [("Bills", 500.0, 1), ("Food", 126.0, 12)]
+    assert list(rows[0].keys()) == ["category", "total", "expense_count"]
+
+
+def test_category_totals_ties_are_alphabetical(conn, user_id):
+    # 0.1 + 0.2 is slightly more than 0.3 as a float, so this needs the rounding
+    add_expenses(conn, user_id, [
+        (0.1, "Food", "2026-11-01", None),
+        (0.2, "Food", "2026-11-02", None),
+        (0.3, "Bills", "2026-11-03", None),
+    ])
+    rows = db.get_category_totals(user_id)
+    assert [(row["category"], row["total"]) for row in rows] == [("Bills", 0.3), ("Food", 0.3)]
+
+
+def test_expense_helpers_only_return_own_rows(conn, user_id):
+    other_id = db.create_user("Ravi Nair", "ravi@example.com", "secret123")
+    own = add_expenses(conn, user_id, [(10.0, "Food", "2026-11-01", None)])
+    add_expenses(conn, other_id, [(99.0, "Bills", "2026-11-02", None)])
+    assert [row["id"] for row in db.get_recent_expenses(user_id)] == own
+    assert [row["category"] for row in db.get_category_totals(user_id)] == ["Food"]
+
+
+def test_expense_helpers_return_empty_lists(conn, user_id):
+    for some_id in (user_id, 9999):  # no expenses, and no such user
+        assert db.get_recent_expenses(some_id) == []
+        assert db.get_category_totals(some_id) == []

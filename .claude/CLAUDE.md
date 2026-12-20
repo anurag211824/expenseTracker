@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project overview
 
-Spendly is a lightweight personal expense tracker built with Flask and SQLite. It is a step-by-step learning project and only partly built: the public pages render, while auth, the database and expense CRUD are still stubs.
+Spendly is a lightweight personal expense tracker built with Flask and SQLite. It is a step-by-step learning project and only partly built: the public pages, auth, the database and the profile page work, while adding, editing and deleting expenses are still stubs.
 
 ---
 
@@ -15,7 +15,7 @@ expense-tracker/
 ├── app.py              # All routes — single file, no blueprints
 ├── database/
 │   ├── __init__.py
-│   └── db.py           # SQLite helpers: get_db(), init_db(), seed_db(), get_user_by_email(), create_user()
+│   └── db.py           # SQLite helpers: get_db(), init_db(), seed_db(), get_user_by_email(), get_user_by_id(), get_recent_expenses(), get_category_totals(), create_user()
 ├── templates/
 │   ├── base.html       # Shared layout (blocks: title, head, content) — all templates must extend this
 │   └── *.html          # One template per page
@@ -103,7 +103,7 @@ In a normal activated shell, plain `python app.py` and `pytest` work too (`sourc
 | `GET /terms` | Implemented — renders `terms.html` |
 | `GET /privacy` | Implemented — renders `privacy.html` |
 | `GET /logout` | Implemented (Step 3) — clears the session, flashes "You have been signed out." and redirects to `/` |
-| `GET /profile` | Implemented (Step 4, design only) — renders `profile.html` with the session user's name and fixed sample data, no database queries yet; logged-out users are flashed a message and redirected to `/login` |
+| `GET /profile` | Implemented (Steps 4 and 5) — renders `profile.html` with the signed-in user's account, all-time summary, 10 latest expenses and category breakdown from the database; logged-out users, and sessions whose account no longer exists, are flashed a message and redirected to `/login` |
 | `GET /expenses/add` | Stub — Step 7 |
 | `GET /expenses/<id>/edit` | Stub — Step 8 |
 | `GET /expenses/<id>/delete` | Stub — Step 9 |
@@ -119,7 +119,7 @@ In a normal activated shell, plain `python app.py` and `pytest` work too (`sourc
 - **Never put DB logic in route functions** — it belongs in `database/db.py`
 - **Never install new packages** mid-feature without flagging it — keep `requirements.txt` in sync
 - **Never use JS frameworks** — the frontend is intentionally vanilla
-- **Only the helpers listed above exist in `database/db.py`** — do not assume others (expense queries, etc.) exist until the step that implements them
+- **Only the helpers listed above exist in `database/db.py`** — do not assume others (adding, editing or deleting expenses, etc.) exist until the step that implements them
 - **Never import `app` at module level in tests** — importing it runs `init_db()`/`seed_db()` on whatever `DB_PATH` is set; monkeypatch `database.db.DB_PATH` to a temp file first (see `tests/test_register.py`)
 - **FK enforcement is manual** — SQLite foreign keys are off by default; `get_db()` must run `PRAGMA foreign_keys = ON` on every connection
 - **The navbar in `base.html` reads `session`** (`user_id` / `user_name`): the user's name (a link to `/profile`) and "Sign out" when logged in, "Sign in" / "Get started" otherwise
